@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HospiBase — Doctor</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="hb-navbar py-3 mb-4">
+  <div class="container d-flex align-items-center justify-content-between gap-3">
+    <span class="hb-marca"><span class="hb-marca__cruz" aria-hidden="true"></span> HospiBase</span>
+    <div class="d-flex align-items-center gap-3">
+      <div id="hb-usuario-activo"></div>
+      <button class="btn btn-sm btn-outline-secondary" id="btn-salir">Salir</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container pb-5">
+
+  <p class="hb-eyebrow mb-1">Panel médico</p>
+  <h1 class="h3 mb-4">Tu consulta</h1>
+
+  <ul class="nav hb-nav nav-pills mb-4" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#t-agenda" type="button">Agenda</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#t-historial" type="button">Historial</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#t-disp" type="button">Disponibilidad</button></li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- ============ Agenda (citas abiertas) ============ -->
+    <div class="tab-pane fade show active" id="t-agenda" role="tabpanel">
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <select class="form-select w-auto" id="filtro-estado">
+          <option value="">Pendientes y confirmadas</option>
+        </select>
+      </div>
+      <div id="cont-agenda"></div>
+    </div>
+
+    <!-- ============ Historial (citas cerradas) ============ -->
+    <div class="tab-pane fade" id="t-historial" role="tabpanel">
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <select class="form-select w-auto" id="filtro-historial">
+          <option value="">Atendidas y canceladas</option>
+        </select>
+      </div>
+      <div id="cont-historial"></div>
+    </div>
+
+    <!-- ============ Disponibilidad ============ -->
+    <div class="tab-pane fade" id="t-disp" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="hb-card p-4">
+            <p class="hb-eyebrow mb-3">Agregar franja</p>
+            <form id="form-disp" novalidate>
+              <div class="mb-3">
+                <label class="form-label" for="d-dia">Día</label>
+                <select class="form-select" id="d-dia" required></select>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label class="form-label" for="d-ini">Desde</label>
+                  <input type="time" class="form-control" id="d-ini" value="08:00" required>
+                </div>
+                <div class="col-6">
+                  <label class="form-label" for="d-fin">Hasta</label>
+                  <input type="time" class="form-control" id="d-fin" value="12:00" required>
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="form-label" for="d-dur">Duración de cada consulta</label>
+                <select class="form-select" id="d-dur">
+                  <option value="15">15 minutos</option>
+                  <option value="20">20 minutos</option>
+                  <option value="30" selected>30 minutos</option>
+                  <option value="45">45 minutos</option>
+                  <option value="60">60 minutos</option>
+                </select>
+              </div>
+              <button type="submit" class="btn hb-btn-primario w-100">Agregar disponibilidad</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <p class="hb-eyebrow mb-3">Franjas publicadas</p>
+          <div id="cont-disp"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ============ Modal de nota de atención ============ -->
+<div class="modal fade" id="modal-nota" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="nota-titulo">Cerrar la cita</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <form id="form-nota" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="n-cita">
+          <p class="hb-eyebrow mb-1">Paciente</p>
+          <p class="mb-3" id="n-resumen"></p>
+
+          <label class="form-label" for="n-texto">Nota de la revisión</label>
+          <textarea class="form-control" id="n-texto" rows="5" maxlength="500"
+                    placeholder="Hallazgos, indicaciones y controles pendientes."></textarea>
+          <div class="d-flex justify-content-between">
+            <span class="form-text" id="n-ayuda">Queda registrada en el historial del paciente.</span>
+            <span class="form-text hb-mono" id="n-contador">0/500</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+          <button type="submit" class="btn hb-btn-primario" id="n-guardar">Marcar atendida</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="hb-avisos"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/users.js"></script>
+<script src="../js/availability.js"></script>
+<script src="../js/appointments.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+/* ---------- Controlador de la vista del doctor ---------- */
+
+const usuario = Auth.proteger(['doctor']);
+if (usuario) {
+  UI.pintarBarra(usuario);
+
+  /**
+   * El corte entre las dos pestañas es el estado, no la fecha: una cita
+   * sigue en la agenda mientras esté abierta y pasa al historial en cuanto
+   * se cierra (atendida o cancelada). Así la agenda no se llena de citas
+   * ya resueltas, y una cita que el doctor olvidó cerrar sigue a la vista
+   * en lugar de quedar atrapada en el historial de sólo lectura.
+   */
+  const ESTADOS_ABIERTOS = ['pendiente', 'confirmada'];
+  const ESTADOS_CERRADOS = ['atendida', 'cancelada'];
+
+  const filtroEstado = document.getElementById('filtro-estado');
+  ESTADOS_ABIERTOS.forEach((e) => filtroEstado.insertAdjacentHTML('beforeend', `<option value="${e}">${e}</option>`));
+
+  const filtroHistorial = document.getElementById('filtro-historial');
+  ESTADOS_CERRADOS.forEach((e) => filtroHistorial.insertAdjacentHTML('beforeend', `<option value="${e}">${e}</option>`));
+
+  const selDia = document.getElementById('d-dia');
+  for (let i = 1; i <= 7; i++) {
+    selDia.insertAdjacentHTML('beforeend', `<option value="${i}">${DIAS_SEMANA[i]}</option>`);
+  }
+
+  /* Etiquetas de los botones de acción según el estado destino. */
+  const ETIQUETA_ACCION = {
+    confirmada: 'Confirmar',
+    atendida: 'Marcar atendida',
+    cancelada: 'Cancelar',
+    pendiente: 'Devolver a pendiente'
+  };
+
+  /** Dibuja una cita como tarjeta. `conAcciones` se apaga en el historial. */
+  function tarjetaCita(c, conAcciones) {
+    const paciente = Usuarios.porId(c.pacienteId);
+    let acciones = conAcciones
+      ? Citas.transicionesPosibles(c, 'doctor').map((destino) => `
+          <button class="btn btn-sm ${destino === 'cancelada' ? 'btn-outline-danger' : 'btn-outline-secondary'}"
+                  data-cita="${c.id}" data-destino="${destino}">${ETIQUETA_ACCION[destino]}</button>`).join('')
+      : '';
+
+    // La nota se edita también desde el historial: cerrar la cita y
+    // redactarla no siempre ocurren en el mismo momento.
+    if (c.estado === 'atendida') {
+      acciones += `<button class="btn btn-sm btn-outline-secondary" data-nota="${c.id}">
+                     ${c.notaAtencion ? 'Editar nota' : 'Agregar nota'}
+                   </button>`;
+    }
+
+    // Nota de la revisión, visible una vez cerrada la cita.
+    const nota = c.notaAtencion
+      ? `<p class="mb-0 mt-2 small"><span class="hb-eyebrow">Nota de la revisión</span><br>
+           ${UI.escapar(c.notaAtencion)}</p>`
+      : '';
+
+    // Aviso para las citas abiertas cuya fecha ya pasó.
+    const vencida = conAcciones && c.fecha < UI.hoyISO()
+      ? ` <span class="hb-estado hb-estado--cancelada">sin cerrar</span>`
+      : '';
+
+    return `
+      <article class="hb-card hb-cinta hb-cinta--${c.estado} p-3 mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+          <div>
+            <p class="hb-eyebrow mb-1">${UI.fechaLegible(c.fecha)}${vencida}</p>
+            <h2 class="h6 mb-1">
+              <span class="hb-mono">${UI.escapar(c.hora)}–${UI.escapar(c.horaFin)}</span>
+              · ${UI.escapar(paciente ? paciente.nombre : 'Paciente eliminado')}
+            </h2>
+            <p class="mb-0 text-secondary small">
+              ${UI.escapar(c.motivo)}
+              ${paciente ? `<br>Doc. ${UI.escapar(paciente.documento)} · Tel. ${UI.escapar(paciente.telefono || 'sin registro')}` : ''}
+            </p>
+            ${nota}
+          </div>
+          <div class="text-end">
+            ${UI.badgeEstado(c.estado)}
+            ${acciones ? `<div class="mt-2 d-flex flex-wrap gap-2 justify-content-end">${acciones}</div>` : ''}
+          </div>
+        </div>
+      </article>`;
+  }
+
+  /** Conecta los botones de cambio de estado y de nota de un contenedor. */
+  function conectarAcciones(cont) {
+    cont.querySelectorAll('[data-destino]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        // Cerrar la cita pasa por el modal para poder registrar la revisión.
+        if (btn.dataset.destino === 'atendida') return abrirNota(btn.dataset.cita, 'atender');
+        const res = Citas.cambiarEstado(btn.dataset.cita, btn.dataset.destino, usuario);
+        UI.aviso(res.mensaje, res.ok ? 'exito' : 'error');
+        pintarTodo();
+      });
+    });
+
+    cont.querySelectorAll('[data-nota]').forEach((btn) => {
+      btn.addEventListener('click', () => abrirNota(btn.dataset.nota, 'editar'));
+    });
+  }
+
+  /* ----- Modal de nota de atención ----- */
+  const modalNota = new bootstrap.Modal(document.getElementById('modal-nota'));
+  const txtNota = document.getElementById('n-texto');
+  let modoNota = 'atender'; // 'atender' cierra la cita; 'editar' sólo corrige la nota
+
+  /** Abre el modal con los datos de la cita. */
+  function abrirNota(citaId, modo) {
+    const cita = Citas.porId(citaId);
+    if (!cita) return UI.aviso('La cita ya no existe.', 'error');
+
+    modoNota = modo;
+    const paciente = Usuarios.porId(cita.pacienteId);
+    document.getElementById('n-cita').value = cita.id;
+    document.getElementById('n-resumen').innerHTML =
+      `<strong>${UI.escapar(paciente ? paciente.nombre : 'Paciente eliminado')}</strong><br>
+       <span class="hb-mono">${UI.escapar(cita.hora)}–${UI.escapar(cita.horaFin)}</span>
+       · ${UI.fechaLegible(cita.fecha)}<br>
+       <span class="text-secondary small">${UI.escapar(cita.motivo)}</span>`;
+
+    document.getElementById('modal-nota').querySelector('.modal-title').textContent =
+      modo === 'atender' ? 'Cerrar la cita' : 'Nota de la revisión';
+    document.getElementById('n-guardar').textContent =
+      modo === 'atender' ? 'Marcar atendida' : 'Guardar nota';
+    document.getElementById('n-ayuda').textContent = modo === 'atender'
+      ? 'Opcional: puedes cerrar la cita sin nota y agregarla después.'
+      : 'Queda registrada en el historial del paciente.';
+
+    txtNota.value = cita.notaAtencion || '';
+    contarNota();
+    modalNota.show();
+    setTimeout(() => txtNota.focus(), 300);
+  }
+
+  function contarNota() {
+    document.getElementById('n-contador').textContent = `${txtNota.value.length}/500`;
+  }
+  txtNota.addEventListener('input', contarNota);
+
+  document.getElementById('form-nota').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const citaId = document.getElementById('n-cita').value;
+    const res = modoNota === 'atender'
+      ? Citas.cambiarEstado(citaId, 'atendida', usuario, { nota: txtNota.value })
+      : Citas.guardarNota(citaId, txtNota.value, usuario);
+
+    UI.aviso(res.mensaje, res.ok ? 'exito' : 'error');
+    if (res.ok) { modalNota.hide(); pintarTodo(); }
+  });
+
+  /** Agenda: citas abiertas, de la más próxima a la más lejana. */
+  function pintarAgenda() {
+    const cont = document.getElementById('cont-agenda');
+    const estado = filtroEstado.value;
+    const citas = Citas.buscar({ doctorId: usuario.id, estado: estado || undefined })
+      .filter((c) => ESTADOS_ABIERTOS.includes(c.estado));
+
+    cont.innerHTML = citas.length
+      ? citas.map((c) => tarjetaCita(c, true)).join('')
+      : UI.vacio(estado
+        ? `No tienes citas en estado ${estado}.`
+        : 'Agenda al día: no hay citas por atender. Las citas cerradas quedan en el historial.');
+
+    conectarAcciones(cont);
+  }
+
+  /** Historial: citas ya cerradas, de la más reciente a la más antigua. */
+  function pintarHistorial() {
+    const cont = document.getElementById('cont-historial');
+    const estado = filtroHistorial.value;
+    const citas = Citas.buscar({ doctorId: usuario.id, estado: estado || undefined })
+      .filter((c) => ESTADOS_CERRADOS.includes(c.estado))
+      .reverse();
+
+    cont.innerHTML = citas.length
+      ? citas.map((c) => tarjetaCita(c, false)).join('')
+      : UI.vacio('Todavía no has cerrado ninguna cita.');
+
+    // El historial no cambia estados, pero sí permite completar la nota.
+    conectarAcciones(cont);
+  }
+
+  function pintarDisponibilidad() {
+    const cont = document.getElementById('cont-disp');
+    const franjas = Disponibilidad.deDoctor(usuario.id);
+
+    if (!franjas.length) {
+      cont.innerHTML = UI.vacio('Sin franjas publicadas. Agrega una para abrir tu agenda a los pacientes.');
+      return;
+    }
+
+    cont.innerHTML = franjas.map((f) => {
+      const cupos = Math.floor((UI.aMinutos(f.horaFin) - UI.aMinutos(f.horaInicio)) / f.duracionMin);
+      return `
+        <div class="hb-card p-3 mb-2 d-flex justify-content-between align-items-center gap-3">
+          <div>
+            <strong>${DIAS_SEMANA[f.diaSemana]}</strong>
+            <span class="hb-mono ms-2">${f.horaInicio}–${f.horaFin}</span>
+            <span class="text-secondary small ms-2">${cupos} cupos de ${f.duracionMin} min</span>
+          </div>
+          <button class="btn btn-sm btn-outline-danger" data-borrar="${f.id}">Eliminar</button>
+        </div>`;
+    }).join('');
+
+    cont.querySelectorAll('[data-borrar]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!confirm('¿Eliminar esta franja? Las citas ya agendadas se mantienen.')) return;
+        const res = Disponibilidad.eliminar(btn.dataset.borrar);
+        UI.aviso(res.mensaje, res.ok ? 'exito' : 'error');
+        pintarDisponibilidad();
+      });
+    });
+  }
+
+  document.getElementById('form-disp').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const res = Disponibilidad.crear(usuario.id, {
+      diaSemana: document.getElementById('d-dia').value,
+      horaInicio: document.getElementById('d-ini').value,
+      horaFin: document.getElementById('d-fin').value,
+      duracionMin: Number(document.getElementById('d-dur').value)
+    });
+    UI.aviso(res.mensaje, res.ok ? 'exito' : 'error');
+    if (res.ok) pintarDisponibilidad();
+  });
+
+  filtroEstado.addEventListener('change', pintarAgenda);
+  filtroHistorial.addEventListener('change', pintarHistorial);
+
+  document.getElementById('btn-salir').addEventListener('click', () => {
+    Auth.cerrarSesion();
+    window.location.replace('../index.html');
+  });
+
+  function pintarTodo() {
+    pintarAgenda();
+    pintarHistorial();
+    pintarDisponibilidad();
+  }
+  pintarTodo();
+}
+</script>
+</body>
+</html>

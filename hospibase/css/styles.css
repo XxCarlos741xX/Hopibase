@@ -1,0 +1,221 @@
+/* ===========================================================
+   HospiBase — estilos personalizados sobre Bootstrap 5
+   Paleta: verde petróleo clínico + neutros fríos.
+   Tipografía: Archivo (títulos) / Inter (texto) / JetBrains Mono (datos: horas, códigos)
+   =========================================================== */
+
+:root {
+  --hb-tinta: #10243b;
+  --hb-tinta-suave: #4a5f77;
+  --hb-petroleo: #0e6e68;
+  --hb-petroleo-osc: #0a534f;
+  --hb-petroleo-claro: #e2f0ee;
+  --hb-papel: #eef3f2;
+  --hb-borde: #d5e0de;
+
+  /* Colores semánticos de los estados de cita */
+  --hb-pendiente: #b26a00;
+  --hb-confirmada: #0e6e68;
+  --hb-atendida: #2f6b3a;
+  --hb-cancelada: #a01a3c;
+
+  --hb-radio: 10px;
+}
+
+/* ---------- Base ---------- */
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--hb-papel);
+  color: var(--hb-tinta);
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6, .hb-display {
+  font-family: 'Archivo', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hb-mono, .hb-hora, code, .hb-codigo {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.hb-eyebrow {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hb-tinta-suave);
+}
+
+/* ---------- Marca ---------- */
+.hb-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: 'Archivo', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.hb-marca__cruz {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--hb-petroleo);
+  position: relative;
+  flex: 0 0 auto;
+}
+.hb-marca__cruz::before,
+.hb-marca__cruz::after {
+  content: '';
+  position: absolute;
+  background: #fff;
+  border-radius: 2px;
+}
+.hb-marca__cruz::before { inset: 11px 6px; }
+.hb-marca__cruz::after  { inset: 6px 11px; }
+
+/* ---------- Navegación ---------- */
+.hb-navbar {
+  background: #fff;
+  border-bottom: 1px solid var(--hb-borde);
+}
+
+.hb-nav .nav-link {
+  color: var(--hb-tinta-suave);
+  font-weight: 500;
+  border-radius: var(--hb-radio);
+}
+.hb-nav .nav-link.active {
+  background: var(--hb-petroleo);
+  color: #fff;
+}
+
+/* ---------- Tarjetas ---------- */
+.hb-card {
+  background: #fff;
+  border: 1px solid var(--hb-borde);
+  border-radius: var(--hb-radio);
+}
+
+/* Lomo de color a la izquierda: indica el estado de la cita de un vistazo */
+.hb-cinta {
+  border-left: 5px solid var(--hb-borde);
+}
+.hb-cinta--pendiente  { border-left-color: var(--hb-pendiente); }
+.hb-cinta--confirmada { border-left-color: var(--hb-confirmada); }
+.hb-cinta--atendida   { border-left-color: var(--hb-atendida); }
+.hb-cinta--cancelada  { border-left-color: var(--hb-cancelada); }
+
+/* ---------- Estados (badges) ---------- */
+.hb-estado {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: #fff;
+}
+.hb-estado--pendiente  { color: var(--hb-pendiente); }
+.hb-estado--confirmada { color: var(--hb-confirmada); }
+.hb-estado--atendida   { color: var(--hb-atendida); }
+.hb-estado--cancelada  { color: var(--hb-cancelada); }
+
+/* ---------- Rejilla de horarios (elemento distintivo) ---------- */
+.hb-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.5rem;
+}
+
+.hb-slot {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  padding: 0.55rem 0.25rem;
+  text-align: center;
+  background: #fff;
+  border: 1px solid var(--hb-borde);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.hb-slot:hover { border-color: var(--hb-petroleo); transform: translateY(-2px); }
+.hb-slot.activo {
+  background: var(--hb-petroleo);
+  border-color: var(--hb-petroleo);
+  color: #fff;
+}
+.hb-slot:focus-visible {
+  outline: 3px solid var(--hb-petroleo);
+  outline-offset: 2px;
+}
+
+/* ---------- Utilidades ---------- */
+.hb-btn-primario {
+  background: var(--hb-petroleo);
+  border-color: var(--hb-petroleo);
+  color: #fff;
+  font-weight: 600;
+}
+.hb-btn-primario:hover,
+.hb-btn-primario:focus {
+  background: var(--hb-petroleo-osc);
+  border-color: var(--hb-petroleo-osc);
+  color: #fff;
+}
+
+.hb-tabla thead th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hb-tinta-suave);
+  background: var(--hb-petroleo-claro);
+  border-bottom: 1px solid var(--hb-borde);
+  white-space: nowrap;
+}
+
+.hb-vacio {
+  border: 1px dashed var(--hb-borde);
+  border-radius: var(--hb-radio);
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--hb-tinta-suave);
+  background: #fff;
+}
+
+/* Contenedor de avisos flotantes */
+#hb-avisos {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1080;
+  max-width: 360px;
+}
+
+/* Panel de acceso (index) */
+.hb-acceso {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 992px) {
+  .hb-acceso { grid-template-columns: 1.1fr 1fr; }
+}
+.hb-acceso__lateral {
+  background: var(--hb-tinta);
+  color: #fff;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hb-acceso__lateral .hb-eyebrow { color: #7fb8b3; }
+
+/* Respetar preferencia de menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

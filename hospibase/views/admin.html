@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HospiBase — Administración</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="hb-navbar py-3 mb-4">
+  <div class="container d-flex align-items-center justify-content-between gap-3">
+    <span class="hb-marca"><span class="hb-marca__cruz" aria-hidden="true"></span> HospiBase</span>
+    <div class="d-flex align-items-center gap-3">
+      <div id="hb-usuario-activo"></div>
+      <button class="btn btn-sm btn-outline-secondary" id="btn-salir">Salir</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container pb-5">
+
+  <p class="hb-eyebrow mb-1">Administración</p>
+  <h1 class="h3 mb-4">Usuarios y agenda del hospital</h1>
+
+  <ul class="nav hb-nav nav-pills mb-4" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#t-usuarios" type="button">Usuarios</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#t-citas" type="button">Citas</button></li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- ============ Usuarios ============ -->
+    <div class="tab-pane fade show active" id="t-usuarios" role="tabpanel">
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <input type="search" class="form-control w-auto flex-grow-1" id="u-buscar" placeholder="Buscar por nombre, correo o documento">
+        <select class="form-select w-auto" id="u-rol">
+          <option value="">Todos los roles</option>
+          <option value="administrador">Administrador</option>
+          <option value="doctor">Doctor</option>
+          <option value="paciente">Paciente</option>
+        </select>
+        <button class="btn hb-btn-primario" id="btn-nuevo">Nuevo usuario</button>
+      </div>
+
+      <div class="hb-card p-0 overflow-hidden">
+        <div class="table-responsive">
+          <table class="table hb-tabla align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Nombre</th><th>Documento</th><th>Correo</th><th>Rol</th><th>Especialidad</th><th class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-usuarios"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="usuarios-vacio"></div>
+    </div>
+
+    <!-- ============ Citas ============ -->
+    <div class="tab-pane fade" id="t-citas" role="tabpanel">
+
+      <div class="row g-3 mb-4" id="cont-resumen"></div>
+
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <input type="search" class="form-control w-auto flex-grow-1" id="c-texto" placeholder="Buscar por paciente, doctor o motivo">
+        <select class="form-select w-auto" id="c-estado"><option value="">Todos los estados</option></select>
+        <select class="form-select w-auto" id="c-doctor"><option value="">Todos los doctores</option></select>
+        <input type="date" class="form-control w-auto" id="c-desde" title="Desde">
+        <input type="date" class="form-control w-auto" id="c-hasta" title="Hasta">
+        <button class="btn btn-outline-secondary" id="c-limpiar">Limpiar filtros</button>
+      </div>
+
+      <div class="hb-card p-0 overflow-hidden">
+        <div class="table-responsive">
+          <table class="table hb-tabla align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Fecha</th><th>Hora</th><th>Paciente</th><th>Doctor</th><th>Motivo</th><th>Estado</th><th class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-citas"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="citas-vacio"></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ============ Modal de usuario (crear / editar) ============ -->
+<div class="modal fade" id="modal-usuario" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modal-titulo">Nuevo usuario</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <form id="form-usuario" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="f-id">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="f-nombre">Nombre completo</label>
+              <input type="text" class="form-control" id="f-nombre" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="f-documento">Documento</label>
+              <input type="text" class="form-control" id="f-documento" inputmode="numeric" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="f-telefono">Teléfono</label>
+              <input type="text" class="form-control" id="f-telefono" inputmode="numeric">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="f-email">Correo</label>
+              <input type="email" class="form-control" id="f-email" required>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="f-rol">Rol</label>
+              <select class="form-select" id="f-rol">
+                <option value="paciente">Paciente</option>
+                <option value="doctor">Doctor</option>
+                <option value="administrador">Administrador</option>
+              </select>
+            </div>
+            <div class="col-sm-6 d-none" id="grupo-especialidad">
+              <label class="form-label" for="f-especialidad">Especialidad</label>
+              <input type="text" class="form-control" id="f-especialidad">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="f-clave">Contraseña</label>
+              <input type="password" class="form-control" id="f-clave" autocomplete="new-password">
+              <div class="form-text" id="ayuda-clave">Mínimo 6 caracteres e incluye un número.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+          <button type="submit" class="btn hb-btn-primario">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="hb-avisos"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/users.js"></script>
+<script src="../js/availability.js"></script>
+<script src="../js/appointments.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+/* ---------- Controlador del panel administrativo ---------- */
+
+const usuario = Auth.proteger(['administrador']);
+if (usuario) {
+  UI.pintarBarra(usuario);
+
+  const modalUsuario = new bootstrap.Modal(document.getElementById('modal-usuario'));
+
+  /* ================= USUARIOS ================= */
+
+  function pintarUsuarios() {
+    const texto = document.getElementById('u-buscar').value.trim().toLowerCase();
+    const rol = document.getElementById('u-rol').value;
+
+    const lista = Usuarios.listar().filter((u) => {
+      if (rol && u.rol !== rol) return false;
+      if (!texto) return true;
+      return [u.nombre, u.email, u.documento].join(' ').toLowerCase().includes(texto);
+    });
+
+    const tbody = document.getElementById('tbody-usuarios');
+    document.getElementById('usuarios-vacio').innerHTML =
+      lista.length ? '' : UI.vacio('Ningún usuario coincide con la búsqueda.');
+
+    tbody.innerHTML = lista.map((u) => `
+      <tr>
+        <td>${UI.escapar(u.nombre)}</td>
+        <td class="hb-mono small">${UI.escapar(u.documento)}</td>
+        <td class="small">${UI.escapar(u.email)}</td>
+        <td><span class="hb-eyebrow">${UI.escapar(u.rol)}</span></td>
+        <td class="small">${UI.escapar(u.especialidad || '—')}</td>
+        <td class="text-end text-nowrap">
+          <button class="btn btn-sm btn-outline-secondary" data-editar="${u.id}">Editar</button>
+          <button class="btn btn-sm btn-outline-danger" data-eliminar="${u.id}">Eliminar</button>
+        </td>
+      </tr>`).join('');
+
+    tbody.querySelectorAll('[data-editar]').forEach((b) =>
+      b.addEventListener('click', () => abrirModal(b.dataset.editar)));
+
+    tbody.querySelectorAll('[data-eliminar]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const u = Usuarios.porId(b.dataset.eliminar);
+        if (!u) return;
+        if (!confirm(`¿Eliminar a ${u.nombre}? También se borrarán sus citas y disponibilidades.`)) return;
+        const res = Usuarios.eliminar(u.id);
+        UI.aviso(res.mensaje, res.ok ? 'exito' : 'error');
+        pintarTodo();
+      }));
+  }
+
+  /** Abre el modal vacío (crear) o precargado con un usuario (editar). */
+  function abrirModal(id = null) {
+    const u = id ? Usuarios.porId(id) : null;
+    document.getElementById('modal-titulo').textContent = u ? 'Editar usuario' : 'Nuevo usuario';
+    document.getElementById('f-id').value = u ? u.id : '';
+    document.getElementById('f-nombre').value = u ? u.nombre : '';
+    document.getElementById('f-documento').value = u ? u.documento : '';
+    document.getElementById('f-telefono').value = u ? u.telefono : '';
+    document.getElementById('f-email').value = u ? u.email : '';
+    document.getElementById('f-rol').value = u ? u.rol : 'paciente';
+    document.getElementById('f-especialidad').value = u ? u.especialidad : '';
+    document.getElementById('f-clave').value = '';
+    document.getElementById('ayuda-clave').textContent = u
+      ? 'Déjala vacía para conservar la contraseña actual.'
+      : 'Mínimo 6 caracteres e incluye un número.';
+    alternarEspecialidad();
+    modalUsuario.show();
+  }
+
+  /** La especialidad sólo tiene sentido para doctores. */
+  function alternarEspecialidad() {
+    const esDoctor = document.getElementById('f-rol').value === 'doctor';
+    document.getElementById('grupo-especialidad').classList.toggle('d-none', !esDoctor);
+  }
+
+  document.getElementById('f-rol').addEventListener('change', alternarEspecialidad);
+  document.getElementById('btn-nuevo').addEventListener('click', () => abrirModal());
+  document.getElementById('u-buscar').addEventListener('input', pintarUsuarios);
+  document.getElementById('u-rol').addEventListener('change', pintarUsuarios);
+
+  document.getElementById('form-usuario').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = document.getElementById('f-id').value;
+    const datos = {
+      nombre: document.getElementById('f-nombre').value,
+      documento: document.getElementById('f-documento').value,
+      telefono: document.getElementById('f-telefono').value,
+      email: document.getElementById('f-email').value,
+      rol: document.getElementById('f-rol').value,
+      especialidad: document.getElementById('f-especialidad').value,
+      clave: document.getElementById('f-clave').value
+    };
+
+    const res = id ? Usuarios.actualizar(id, datos) : Usuarios.crear(datos);
+    UI.aviso(res.mensaje, res.ok ? 'exito' : 'error');
+    if (res.ok) { modalUsuario.hide(); pintarTodo(); }
+  });
+
+  /* ================= CITAS ================= */
+
+  const selEstado = document.getElementById('c-estado');
+  ESTADOS_CITA.forEach((e) => selEstado.insertAdjacentHTML('beforeend', `<option value="${e}">${e}</option>`));
+
+  function llenarSelectDoctores() {
+    const sel = document.getElementById('c-doctor');
+    const actual = sel.value;
+    sel.innerHTML = '<option value="">Todos los doctores</option>' +
+      Usuarios.porRol('doctor').map((d) => `<option value="${d.id}">${UI.escapar(d.nombre)}</option>`).join('');
+    sel.value = actual;
+  }
+
+  function pintarResumen() {
+    const r = Citas.resumen();
+    const tarjetas = [
+      { etiqueta: 'Total', valor: r.total, clase: '' },
+      { etiqueta: 'Pendientes', valor: r.pendiente, clase: 'hb-cinta hb-cinta--pendiente' },
+      { etiqueta: 'Confirmadas', valor: r.confirmada, clase: 'hb-cinta hb-cinta--confirmada' },
+      { etiqueta: 'Atendidas', valor: r.atendida, clase: 'hb-cinta hb-cinta--atendida' },
+      { etiqueta: 'Canceladas', valor: r.cancelada, clase: 'hb-cinta hb-cinta--cancelada' }
+    ];
+    document.getElementById('cont-resumen').innerHTML = tarjetas.map((t) => `
+      <div class="col-6 col-lg">
+        <div class="hb-card ${t.clase} p-3">
+          <p class="hb-eyebrow mb-1">${t.etiqueta}</p>
+          <p class="h4 mb-0 hb-mono">${t.valor}</p>
+        </div>
+      </div>`).join('');
+  }
+
+  function pintarCitas() {
+    const citas = Citas.buscar({
+      texto: document.getElementById('c-texto').value.trim() || undefined,
+      estado: document.getElementById('c-estado').value || undefined,
+      doctorId: document.getElementById('c-doctor').value || undefined,
+      desde: document.getElementById('c-desde').value || undefined,
+      hasta: document.getElementById('c-hasta').value || undefined
+    });
+
+    const tbody = document.getElementById('tbody-citas');
+    document.getElementById('citas-vacio').innerHTML =
+      citas.length ? '' : UI.vacio('No hay citas con esos filtros. Ajusta la búsqueda o limpia los filtros.');
+
+    tbody.innerHTML = citas.map((c) => {
+      // El administrador puede mover la cita a cualquier estado permitido
+      // por la matriz de transiciones de su rol.
+      const opciones = Citas.transicionesPosibles(c, 'administrador')
+        .map((e) => `<option value="${e}">${e}</option>`).join('');
+      return `
+        <tr>
+          <td class="text-nowrap small">${UI.fechaLegible(c.fecha)}</td>
+          <td class="hb-mono small text-nowrap">${UI.escapar(c.hora)}–${UI.escapar(c.horaFin)}</td>
+          <td class="small">${UI.escapar(Usuarios.nombreDe(c.pacienteId))}</td>
+          <td class="small">${UI.escapar(Usuarios.nombreDe(c.doctorId))}</td>
+          <td class="small">${UI.escapar(c.motivo)}
+            ${c.notaAtencion ? `<br><span class="hb-eyebrow">Nota</span>
+              <span class="text-secondary">${UI.escapar(c.notaAtencion)}</span>` : ''}
+          </td>
+          <td>${UI.badgeEstado(c.estado)}</td>
+          <td class="text-end text-nowrap">
+            <select class="form-select form-select-sm d-inline-block w-auto" data-estado="${c.id}">
+              <option value="">Cambiar a…</option>
+              ${opciones}
+            </select>
+            <button class="btn btn-sm btn-outline-danger" data-borrar="${c.id}">Eliminar</button>
+          </td>
+        </tr>`;
+    }).join('');
+
+    tbody.querySelectorAll('[data-estado]').forEach((sel) =>
+      sel.addEventListener('change', () => {
+        if (!sel.value) return;
+        const res = Citas.cambiarEstado(sel.dataset.estado, sel.value, usuario);
+        UI.aviso(res.mensaje, res.ok ? 'exito' : 'error');
+        pintarTodo();
+      }));
+
+    tbody.querySelectorAll('[data-borrar]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        if (!confirm('¿Eliminar esta cita del registro? La acción no se puede deshacer.')) return;
+        const res = Citas.eliminar(btn.dataset.borrar, usuario);
+        UI.aviso(res.mensaje, res.ok ? 'exito' : 'error');
+        pintarTodo();
+      }));
+  }
+
+  ['c-texto', 'c-estado', 'c-doctor', 'c-desde', 'c-hasta'].forEach((id) => {
+    const el = document.getElementById(id);
+    el.addEventListener(el.tagName === 'INPUT' && el.type === 'search' ? 'input' : 'change', pintarCitas);
+  });
+
+  document.getElementById('c-limpiar').addEventListener('click', () => {
+    ['c-texto', 'c-estado', 'c-doctor', 'c-desde', 'c-hasta'].forEach((id) => {
+      document.getElementById(id).value = '';
+    });
+    pintarCitas();
+  });
+
+  document.getElementById('btn-salir').addEventListener('click', () => {
+    Auth.cerrarSesion();
+    window.location.replace('../index.html');
+  });
+
+  function pintarTodo() {
+    pintarUsuarios();
+    llenarSelectDoctores();
+    pintarResumen();
+    pintarCitas();
+  }
+  pintarTodo();
+}
+</script>
+</body>
+</html>
